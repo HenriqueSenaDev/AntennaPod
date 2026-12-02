@@ -3,10 +3,7 @@ package de.danoeh.antennapod.storage.importexport;
 import android.content.Context;
 import android.util.Log;
 
-import org.apache.commons.io.IOUtils;
-
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.Writer;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,22 +18,14 @@ public class FavoritesWriter {
     private static final String TAG = "FavoritesWriter";
     private static final String FAVORITE_TEMPLATE = "html-export-favorites-item-template.html";
     private static final String FEED_TEMPLATE = "html-export-feed-template.html";
-    private static final String UTF_8 = "UTF-8";
 
     public static void writeDocument(List<FeedItem> allFavorites, Writer writer, Context context)
             throws IllegalArgumentException, IllegalStateException, IOException {
         Log.d(TAG, "Starting to write document");
 
-        InputStream templateStream = context.getAssets().open("html-export-template.html");
-        String template = IOUtils.toString(templateStream, UTF_8);
-        template = template.replaceAll("\\{TITLE\\}", "Favorites");
-        String[] templateParts = template.split("\\{FEEDS\\}");
-
-        InputStream favTemplateStream = context.getAssets().open(FAVORITE_TEMPLATE);
-        String favTemplate = IOUtils.toString(favTemplateStream, UTF_8);
-
-        InputStream feedTemplateStream = context.getAssets().open(FEED_TEMPLATE);
-        String feedTemplate = IOUtils.toString(feedTemplateStream, UTF_8);
+        String[] templateParts = HtmlExportTemplates.documentParts(context, "Favorites");
+        String favTemplate = HtmlExportTemplates.read(context, FAVORITE_TEMPLATE);
+        String feedTemplate = HtmlExportTemplates.read(context, FEED_TEMPLATE);
 
         Map<Long, List<FeedItem>> favoriteByFeed = getFeedMap(allFavorites);
 

@@ -1,6 +1,7 @@
 package de.danoeh.antennapod.net.discovery;
 
 import androidx.annotation.Nullable;
+import org.json.JSONObject;
 
 public class PodcastSearchResult {
 
@@ -32,6 +33,12 @@ public class PodcastSearchResult {
         this.imageUrl = imageUrl;
         this.feedUrl = feedUrl;
         this.author = author;
+    }
+
+    static PodcastSearchResult fromJson(JSONObject json, String titleKey, String imageKey,
+                                        String feedKey, String authorKey) {
+        return new PodcastSearchResult(json.optString(titleKey, "Unknown"), json.optString(imageKey, ""),
+                json.optString(feedKey, ""), json.optString(authorKey, "Unknown"));
     }
 
     public static PodcastSearchResult dummy() {

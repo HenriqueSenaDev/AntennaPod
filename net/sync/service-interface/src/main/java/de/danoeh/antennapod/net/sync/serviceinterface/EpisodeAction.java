@@ -68,8 +68,7 @@ public class EpisodeAction {
         String utcTimestamp = object.optString("timestamp", null);
         if (!TextUtils.isEmpty(utcTimestamp)) {
             try {
-                SimpleDateFormat parser = new SimpleDateFormat(PATTERN_ISO_DATEFORMAT, Locale.US);
-                parser.setTimeZone(TimeZone.getTimeZone("UTC"));
+                SimpleDateFormat parser = newTimestampFormat();
                 builder.timestamp(parser.parse(utcTimestamp));
             } catch (ParseException e) {
                 e.printStackTrace();
@@ -138,8 +137,7 @@ public class EpisodeAction {
             obj.putOpt("episode", this.episode);
             obj.putOpt("guid", this.guid);
             obj.put("action", this.getActionString());
-            SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US);
-            formatter.setTimeZone(TimeZone.getTimeZone("UTC"));
+            SimpleDateFormat formatter = newTimestampFormat();
             obj.put("timestamp", formatter.format(this.timestamp));
             if (this.getAction() == Action.PLAY) {
                 obj.put("started", this.started);
@@ -151,6 +149,12 @@ public class EpisodeAction {
             return null;
         }
         return obj;
+    }
+
+    private static SimpleDateFormat newTimestampFormat() {
+        SimpleDateFormat format = new SimpleDateFormat(PATTERN_ISO_DATEFORMAT, Locale.US);
+        format.setTimeZone(TimeZone.getTimeZone("UTC"));
+        return format;
     }
 
     @NonNull

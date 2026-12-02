@@ -57,11 +57,8 @@ public class ItunesPodcastSearcher implements PodcastSearcher {
                         if (!podcastJson.has("feedUrl")) {
                             continue;
                         }
-                        String title = podcastJson.optString("collectionName", "Unknown");
-                        String imageUrl = podcastJson.optString("artworkUrl100", "");
-                        String feedUrl = podcastJson.optString("feedUrl", "");
-                        String author = podcastJson.optString("artistName", "Unknown");
-                        podcasts.add(new PodcastSearchResult(title, imageUrl, feedUrl, author));
+                        podcasts.add(PodcastSearchResult.fromJson(podcastJson,
+                                "collectionName", "artworkUrl100", "feedUrl", "artistName"));
                     }
                 } else {
                     subscriber.onError(new IOException(response.toString()));

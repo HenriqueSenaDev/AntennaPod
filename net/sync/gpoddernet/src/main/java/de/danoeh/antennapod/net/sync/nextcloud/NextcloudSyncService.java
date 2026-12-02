@@ -2,6 +2,7 @@ package de.danoeh.antennapod.net.sync.nextcloud;
 
 import de.danoeh.antennapod.net.sync.HostnameParser;
 import de.danoeh.antennapod.net.sync.gpoddernet.mapper.ResponseMapper;
+import de.danoeh.antennapod.net.sync.gpoddernet.mapper.RequestMapper;
 import de.danoeh.antennapod.net.sync.gpoddernet.model.GpodnetUploadChangesResponse;
 import de.danoeh.antennapod.net.sync.serviceinterface.EpisodeAction;
 import de.danoeh.antennapod.net.sync.serviceinterface.EpisodeActionChanges;
@@ -69,9 +70,7 @@ public class NextcloudSyncService implements ISyncService {
             throws NextcloudSynchronizationServiceException {
         try {
             HttpUrl.Builder url = makeUrl("/index.php/apps/gpoddersync/subscription_change/create");
-            final JSONObject requestObject = new JSONObject();
-            requestObject.put("add", new JSONArray(addedFeeds));
-            requestObject.put("remove", new JSONArray(removedFeeds));
+            final JSONObject requestObject = RequestMapper.writeSubscriptionChanges(addedFeeds, removedFeeds);
             RequestBody requestBody = RequestBody.create(
                     requestObject.toString(), MediaType.get("application/json"));
             performRequest(url, "POST", requestBody);
@@ -113,14 +112,7 @@ public class NextcloudSyncService implements ISyncService {
     private void uploadEpisodeActionsPartial(List<EpisodeAction> queuedEpisodeActions, int from, int to)
             throws NextcloudSynchronizationServiceException {
         try {
-            final JSONArray list = new JSONArray();
-            for (int i = from; i < to; i++) {
-                EpisodeAction episodeAction = queuedEpisodeActions.get(i);
-                JSONObject obj = episodeAction.writeToJsonObject();
-                if (obj != null) {
-                    list.put(obj);
-                }
-            }
+            final JSONArray list = RequestMapper.writeEpisodeActions(queuedEpisodeActions, from, to, null);
             HttpUrl.Builder url = makeUrl("/index.php/apps/gpoddersync/episode_action/create");
             RequestBody requestBody = RequestBody.create(
                     list.toString(), MediaType.get("application/json"));

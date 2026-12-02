@@ -4,10 +4,8 @@ import android.content.Context;
 import android.util.Log;
 import de.danoeh.antennapod.model.feed.Feed;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.Writer;
 import java.util.List;
-import org.apache.commons.io.IOUtils;
 
 /** Writes HTML documents. */
 public class HtmlWriter {
@@ -21,10 +19,7 @@ public class HtmlWriter {
             throws IllegalArgumentException, IllegalStateException, IOException {
         Log.d(TAG, "Starting to write document");
 
-        InputStream templateStream = context.getAssets().open("html-export-template.html");
-        String template = IOUtils.toString(templateStream, "UTF-8");
-        template = template.replaceAll("\\{TITLE\\}", "Subscriptions");
-        String[] templateParts = template.split("\\{FEEDS\\}");
+        String[] templateParts = HtmlExportTemplates.documentParts(context, "Subscriptions");
 
         writer.append(templateParts[0]);
         for (Feed feed : feeds) {

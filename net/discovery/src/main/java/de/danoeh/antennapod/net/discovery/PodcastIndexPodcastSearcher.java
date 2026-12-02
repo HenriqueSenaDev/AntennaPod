@@ -57,11 +57,8 @@ public class PodcastIndexPodcastSearcher implements PodcastSearcher {
                         if (!podcastJson.has("url")) {
                             continue;
                         }
-                        String title = podcastJson.optString("title", "Unknown");
-                        String imageUrl = podcastJson.optString("image", "");
-                        String feedUrl = podcastJson.optString("url", "");
-                        String author = podcastJson.optString("author", "Unknown");
-                        podcasts.add(new PodcastSearchResult(title, imageUrl, feedUrl, author));
+                        podcasts.add(PodcastSearchResult.fromJson(podcastJson,
+                                "title", "image", "url", "author"));
                     }
                 } else {
                     subscriber.onError(new IOException(response.toString()));
@@ -73,16 +70,6 @@ public class PodcastIndexPodcastSearcher implements PodcastSearcher {
         })
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread());
-    }
-
-    @Override
-    public Single<String> lookupUrl(String url) {
-        return Single.just(url);
-    }
-
-    @Override
-    public boolean urlNeedsLookup(String url) {
-        return false;
     }
 
     @Override

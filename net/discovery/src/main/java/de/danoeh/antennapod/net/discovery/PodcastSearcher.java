@@ -6,9 +6,13 @@ import java.util.List;
 public interface PodcastSearcher {
     Single<List<PodcastSearchResult>> search(String query);
 
-    Single<String> lookupUrl(String resultUrl);
+    default Single<String> lookupUrl(String resultUrl) {
+        return Single.just(resultUrl);
+    }
 
-    boolean urlNeedsLookup(String resultUrl);
+    default boolean urlNeedsLookup(String resultUrl) {
+        return false;
+    }
 
     String getName();
 }

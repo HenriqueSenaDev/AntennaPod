@@ -53,11 +53,8 @@ public class FyydPodcastSearcher implements PodcastSearcher {
 
                 for (int i = 0; i < data.length(); i++) {
                     JSONObject podcastJson = data.getJSONObject(i);
-                    String title = podcastJson.optString("title", "Unknown");
-                    String imageUrl = podcastJson.optString("thumbImageURL", "");
-                    String feedUrl = podcastJson.optString("xmlURL", "");
-                    String author = podcastJson.optString("author", "Unknown");
-                    searchResults.add(new PodcastSearchResult(title, imageUrl, feedUrl, author));
+                    searchResults.add(PodcastSearchResult.fromJson(podcastJson,
+                            "title", "thumbImageURL", "xmlURL", "author"));
                 }
             } catch (IOException | JSONException e) {
                 subscriber.onError(e);
@@ -67,16 +64,6 @@ public class FyydPodcastSearcher implements PodcastSearcher {
         })
                 .subscribeOn(Schedulers.computation())
                 .observeOn(AndroidSchedulers.mainThread());
-    }
-
-    @Override
-    public Single<String> lookupUrl(String url) {
-        return Single.just(url);
-    }
-
-    @Override
-    public boolean urlNeedsLookup(String url) {
-        return false;
     }
 
     @Override

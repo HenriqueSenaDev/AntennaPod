@@ -97,20 +97,8 @@ public class VttTranscriptParser {
         return transcript;
     }
 
-    private static long parseIntOrNull(@Nullable String s) {
-        return StringUtils.isEmpty(s) ? 0 : Integer.parseInt(s);
-    }
-
     private static long parseTimestamp(@NonNull String timestamp) {
-        Matcher matcher = TIMESTAMP_PATTERN.matcher(timestamp);
-        if (!matcher.matches()) {
-            return -1;
-        }
-        long hours = parseIntOrNull(matcher.group(1));
-        long minutes = parseIntOrNull(matcher.group(2));
-        long seconds = parseIntOrNull(matcher.group(3));
-        long milliseconds = parseIntOrNull(matcher.group(4));
-        return (hours * 60 * 60 * 1000) + (minutes * 60 * 1000) + (seconds * 1000) + milliseconds;
+        return TranscriptTimestampParser.parse(timestamp, TIMESTAMP_PATTERN);
     }
 
     @Nullable

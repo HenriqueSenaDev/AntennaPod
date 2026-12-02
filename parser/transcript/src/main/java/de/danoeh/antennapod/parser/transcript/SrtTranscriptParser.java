@@ -8,7 +8,6 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import de.danoeh.antennapod.model.feed.Transcript;
@@ -120,14 +119,6 @@ public class SrtTranscriptParser {
     }
 
     static long parseTimecode(String timecode) {
-        Matcher matcher = TIMECODE_PATTERN.matcher(timecode);
-        if (!matcher.matches()) {
-            return -1;
-        }
-        long hours = Integer.parseInt(matcher.group(1));
-        long minutes = Integer.parseInt(matcher.group(2));
-        long seconds = Integer.parseInt(matcher.group(3));
-        long milliseconds = Integer.parseInt(matcher.group(4));
-        return (hours * 60 * 60 * 1000) + (minutes * 60 * 1000) + (seconds * 1000) + milliseconds;
+        return TranscriptTimestampParser.parse(timecode, TIMECODE_PATTERN);
     }
 }

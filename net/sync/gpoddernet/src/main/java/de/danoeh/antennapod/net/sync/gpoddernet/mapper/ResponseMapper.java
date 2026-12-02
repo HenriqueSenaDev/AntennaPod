@@ -18,26 +18,22 @@ public class ResponseMapper {
     public static SubscriptionChanges readSubscriptionChangesFromJsonObject(@NonNull JSONObject object)
             throws JSONException {
 
-        List<String> added = new LinkedList<>();
-        JSONArray jsonAdded = object.getJSONArray("add");
-        for (int i = 0; i < jsonAdded.length(); i++) {
-            String addedUrl = jsonAdded.getString(i);
-            // gpodder escapes colons unnecessarily
-            addedUrl = addedUrl.replace("%3A", ":");
-            added.add(addedUrl);
-        }
+        // gpodder escapes colons unnecessarily
+        List<String> added = readSubscriptionUrls(object.getJSONArray("add"));
 
-        List<String> removed = new LinkedList<>();
-        JSONArray jsonRemoved = object.getJSONArray("remove");
-        for (int i = 0; i < jsonRemoved.length(); i++) {
-            String removedUrl = jsonRemoved.getString(i);
-            // gpodder escapes colons unnecessarily
-            removedUrl = removedUrl.replace("%3A", ":");
-            removed.add(removedUrl);
-        }
+        // gpodder escapes colons unnecessarily
+        List<String> removed = readSubscriptionUrls(object.getJSONArray("remove"));
 
         long timestamp = object.getLong("timestamp");
         return new SubscriptionChanges(added, removed, timestamp);
+    }
+
+    private static List<String> readSubscriptionUrls(JSONArray array) throws JSONException {
+        List<String> urls = new LinkedList<>();
+        for (int i = 0; i < array.length(); i++) {
+            urls.add(array.getString(i).replace("%3A", ":"));
+        }
+        return urls;
     }
 
     public static EpisodeActionChanges readEpisodeActionsFromJsonObject(@NonNull JSONObject object)

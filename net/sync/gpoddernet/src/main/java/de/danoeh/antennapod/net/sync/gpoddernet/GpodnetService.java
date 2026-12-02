@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Locale;
 
 import de.danoeh.antennapod.net.sync.gpoddernet.mapper.ResponseMapper;
+import de.danoeh.antennapod.net.sync.gpoddernet.mapper.RequestMapper;
 import de.danoeh.antennapod.net.sync.gpoddernet.model.GpodnetDevice;
 import de.danoeh.antennapod.net.sync.gpoddernet.model.GpodnetEpisodeActionPostResponse;
 import de.danoeh.antennapod.net.sync.gpoddernet.model.GpodnetUploadChangesResponse;
@@ -158,9 +159,7 @@ public class GpodnetService implements ISyncService {
                     String.format("%s/api/2/subscriptions/%s/%s.json", baseFolder, username, deviceId),
                     null, null).toURL();
 
-            final JSONObject requestObject = new JSONObject();
-            requestObject.put("add", new JSONArray(added));
-            requestObject.put("remove", new JSONArray(removed));
+            final JSONObject requestObject = RequestMapper.writeSubscriptionChanges(added, removed);
 
             RequestBody body = RequestBody.create(requestObject.toString(), JSON);
             Request.Builder request = new Request.Builder().post(body).url(url);
@@ -234,15 +233,7 @@ public class GpodnetService implements ISyncService {
             URL url = new URI(baseScheme, null, baseHost, basePort,
                     String.format("%s/api/2/episodes/%s.json", baseFolder, username), null, null).toURL();
 
-            final JSONArray list = new JSONArray();
-            for (int i = from; i < to; i++) {
-                EpisodeAction episodeAction = episodeActions.get(i);
-                JSONObject obj = episodeAction.writeToJsonObject();
-                if (obj != null) {
-                    obj.put("device", deviceId);
-                    list.put(obj);
-                }
-            }
+            final JSONArray list = RequestMapper.writeEpisodeActions(episodeActions, from, to, deviceId);
 
             RequestBody body = RequestBody.create(list.toString(), JSON);
             Request.Builder request = new Request.Builder().post(body).url(url);

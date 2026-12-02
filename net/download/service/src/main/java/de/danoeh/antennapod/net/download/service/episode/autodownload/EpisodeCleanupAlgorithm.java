@@ -1,10 +1,18 @@
 package de.danoeh.antennapod.net.download.service.episode.autodownload;
 
 import android.content.Context;
+import android.util.Log;
 
+import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.feed.FeedItemFilter;
+import de.danoeh.antennapod.model.feed.SortOrder;
 import de.danoeh.antennapod.storage.database.DBReader;
+import de.danoeh.antennapod.storage.database.DBWriter;
 import de.danoeh.antennapod.storage.preferences.UserPreferences;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.ExecutionException;
 
 public abstract class EpisodeCleanupAlgorithm {
 
@@ -45,6 +53,38 @@ public abstract class EpisodeCleanupAlgorithm {
      * @return the number of episodes/items that *could* be cleaned up, if needed
      */
     public abstract int getReclaimableItems();
+
+    protected List<FeedItem> getDownloadedItems() {
+        return DBReader.getEpisodes(0, Integer.MAX_VALUE,
+                new FeedItemFilter(FeedItemFilter.DOWNLOADED), SortOrder.DATE_NEW_OLD);
+    }
+
+    protected boolean isCleanupAllowed(FeedItem item) {
+        return item.hasMedia()
+                && item.getMedia().isDownloaded()
+                && (!item.getFeed().isLocalFeed() || UserPreferences.isAutoDeleteLocal());
+    }
+
+    protected int deleteCandidates(Context context, List<FeedItem> candidates, int numberOfEpisodesToDelete,
+                                   String logTag) {
+        List<FeedItem> delete;
+        if (candidates.size() > numberOfEpisodesToDelete) {
+            delete = candidates.subList(0, numberOfEpisodesToDelete);
+        } else {
+            delete = candidates;
+        }
+        for (FeedItem item : delete) {
+            try {
+                DBWriter.deleteFeedMediaOfItem(context, item.getMedia()).get();
+            } catch (InterruptedException | ExecutionException e) {
+                e.printStackTrace();
+            }
+        }
+        int counter = delete.size();
+        Log.i(logTag, String.format(Locale.US,
+                "Auto-delete deleted %d episodes (%d requested)", counter, numberOfEpisodesToDelete));
+        return counter;
+    }
 
     /**
      * @param amountOfRoomNeeded the number of episodes we want to download
